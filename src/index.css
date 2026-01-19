@@ -1,0 +1,324 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 7%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 64%;
+    --accent: 0 0% 15%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 217 91% 60%;
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-zinc-900;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-zinc-700 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-zinc-600;
+  }
+
+  /* Prevent text selection during drag */
+  .select-none {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Custom range input */
+  input[type="range"] {
+    @apply w-full h-2 bg-zinc-700 rounded-full appearance-none cursor-pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    @apply w-4 h-4 bg-white rounded-full appearance-none cursor-pointer;
+    -webkit-appearance: none;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    @apply w-4 h-4 bg-white rounded-full border-0 cursor-pointer;
+  }
+
+  /* Custom checkbox */
+  input[type="checkbox"] {
+    @apply w-4 h-4 bg-zinc-700 border-zinc-600 rounded focus:ring-blue-500 focus:ring-offset-zinc-900;
+  }
+
+  input[type="checkbox"]:checked {
+    @apply bg-blue-600 border-blue-600;
+  }
+}
+
+@layer components {
+  /* Panel styles */
+  .panel {
+    @apply bg-zinc-900 border border-zinc-800 rounded-lg;
+  }
+
+  /* Button variants */
+  .btn {
+    @apply px-4 py-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-zinc-900;
+  }
+
+  .btn-primary {
+    @apply bg-blue-600 text-white hover:bg-blue-500 focus:ring-blue-500;
+  }
+
+  .btn-secondary {
+    @apply bg-zinc-700 text-white hover:bg-zinc-600 focus:ring-zinc-500;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-zinc-400 hover:text-white hover:bg-zinc-800 focus:ring-zinc-500;
+  }
+
+  .btn-danger {
+    @apply bg-red-600 text-white hover:bg-red-500 focus:ring-red-500;
+  }
+
+  /* Input styles */
+  .input {
+    @apply w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600;
+  }
+
+  /* Timeline clip */
+  .timeline-clip {
+    @apply absolute top-1 bottom-1 rounded border cursor-pointer transition-all overflow-hidden;
+  }
+
+  .timeline-clip-video {
+    @apply bg-blue-600/80 border-blue-400;
+  }
+
+  .timeline-clip-audio {
+    @apply bg-green-600/80 border-green-400;
+  }
+
+  .timeline-clip-subtitle {
+    @apply bg-yellow-600/80 border-yellow-400;
+  }
+
+  .timeline-clip-image {
+    @apply bg-purple-600/80 border-purple-400;
+  }
+
+  /* Playhead */
+  .playhead {
+    @apply absolute top-0 bottom-0 w-0.5 bg-red-500 z-50 cursor-ew-resize;
+  }
+
+  .playhead-head {
+    @apply absolute -top-2 left-1/2 -translate-x-1/2 w-3 h-3 bg-red-500;
+    clip-path: polygon(50% 100%, 0 0, 100% 0);
+  }
+
+  /* Tooltip */
+  .tooltip {
+    @apply absolute z-50 px-2 py-1 text-xs text-white bg-zinc-800 rounded shadow-lg;
+  }
+
+  /* Loading spinner */
+  .spinner {
+    @apply w-5 h-5 border-2 border-zinc-600 border-t-white rounded-full animate-spin;
+  }
+
+  /* Track header */
+  .track-header {
+    @apply h-12 flex items-center gap-2 px-2 border-b border-zinc-800 cursor-pointer transition-colors hover:bg-zinc-800/50;
+  }
+
+  .track-header-selected {
+    @apply bg-zinc-800;
+  }
+
+  /* Time marker */
+  .time-marker {
+    @apply absolute top-0 h-full border-l border-zinc-800 text-[10px] text-zinc-600 pl-1;
+  }
+}
+
+@layer utilities {
+  /* Animation utilities */
+  .animate-fade-in {
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.2s ease-out;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.2s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent;
+  }
+
+  /* Glass effect */
+  .glass {
+    @apply bg-zinc-900/80 backdrop-blur-sm;
+  }
+
+  /* Truncate multiple lines */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* Electron window controls area (macOS) */
+.electron-drag {
+  -webkit-app-region: drag;
+}
+
+.electron-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Video preview canvas */
+.preview-canvas {
+  @apply bg-black;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+/* Subtitle overlay styles */
+.subtitle-overlay {
+  @apply absolute left-0 right-0 flex justify-center;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.subtitle-overlay.position-top {
+  @apply top-[10%];
+}
+
+.subtitle-overlay.position-center {
+  @apply top-1/2 -translate-y-1/2;
+}
+
+.subtitle-overlay.position-bottom {
+  @apply bottom-[10%];
+}
+
+/* Word-by-word animation */
+.subtitle-word {
+  @apply inline-block mx-1 transition-all duration-150;
+}
+
+.subtitle-word.active {
+  @apply scale-110;
+}
+
+.subtitle-word.highlight {
+  @apply text-yellow-400;
+}
+
+/* Keyframes for subtitle animations */
+@keyframes wordBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes wordPop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-word-bounce {
+  animation: wordBounce 0.3s ease-out;
+}
+
+.animate-word-pop {
+  animation: wordPop 0.3s ease-out;
+}

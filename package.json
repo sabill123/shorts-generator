@@ -1,0 +1,113 @@
+{
+  "name": "make-short",
+  "version": "1.0.0",
+  "description": "AI-Powered Short-Form Video Editor - Like Final Cut Pro meets 2short.ai",
+  "main": "dist/electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:electron": "esbuild electron/main.ts --bundle --platform=node --target=node18 --outfile=dist/electron/main.js --external:electron && esbuild electron/preload.ts --bundle --platform=node --target=node18 --outfile=dist/electron/preload.js --external:electron",
+    "electron:dev": "npm run build:electron && concurrently \"vite\" \"wait-on http://localhost:9000 && ELECTRON_RUN_AS_NODE= electron .\"",
+    "electron:build": "npm run build && npm run build:electron && electron-builder",
+    "electron:build:mac": "npm run build && npm run build:electron && electron-builder --mac",
+    "electron:build:win": "npm run build && npm run build:electron && electron-builder --win",
+    "preview": "vite preview",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "server:dev": "cd server && uvicorn main:app --reload --port 9001",
+    "server:start": "cd server && uvicorn main:app --port 9001",
+    "remotion:preview": "npx remotion preview src/remotion/index.tsx",
+    "remotion:render": "npx remotion render src/remotion/index.tsx",
+    "remotion:studio": "npx remotion studio"
+  },
+  "dependencies": {
+    "@radix-ui/react-context-menu": "^2.2.2",
+    "@radix-ui/react-dialog": "^1.1.2",
+    "@radix-ui/react-dropdown-menu": "^2.1.2",
+    "@radix-ui/react-progress": "^1.1.0",
+    "@radix-ui/react-select": "^2.1.2",
+    "@radix-ui/react-slider": "^1.2.0",
+    "@radix-ui/react-switch": "^1.1.1",
+    "@radix-ui/react-tabs": "^1.1.1",
+    "@radix-ui/react-tooltip": "^1.1.4",
+    "@remotion/bundler": "^4.0.404",
+    "@remotion/cli": "^4.0.404",
+    "@remotion/compositor-darwin-arm64": "^4.0.404",
+    "@remotion/player": "^4.0.404",
+    "@remotion/renderer": "^4.0.404",
+    "@tanstack/react-query": "^5.83.0",
+    "axios": "^1.12.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "framer-motion": "^11.15.0",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.1",
+    "remotion": "^4.0.404",
+    "sonner": "^1.7.4",
+    "tailwind-merge": "^2.6.0",
+    "uuid": "^11.1.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/uuid": "^10.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.2",
+    "electron": "^27.3.11",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^5.0.0",
+    "esbuild": "^0.27.2",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.16",
+    "postcss": "^8.5.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.11",
+    "vite-plugin-electron": "^0.29.0",
+    "vite-plugin-electron-renderer": "^0.14.6",
+    "wait-on": "^8.0.2"
+  },
+  "build": {
+    "appId": "com.makeshort.app",
+    "productName": "Make Short",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.video",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "public/icon.icns"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "public/icon.ico"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Video"
+    }
+  },
+  "author": "Make Short Team",
+  "license": "MIT"
+}
