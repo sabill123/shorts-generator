@@ -26,6 +26,7 @@ from core.config import settings
 from core.logging import logger
 from services.llm import llm_service
 from services.shorts_scenario_writer import scenario_writer_agent
+from services.remotion_guide import FULL_REMOTION_GUIDE, get_effect_recommendations_for_scene
 
 # Template types
 TemplateType = Literal["doopedia", "blank", None]
@@ -255,6 +256,8 @@ class ShortsDirectorAgent:
 
 스타일에 맞는 전환 효과, Ken Burns 강도, 색감 톤, BGM, 자막 애니메이션 등을 자유롭게 선택하세요.
 
+{FULL_REMOTION_GUIDE}
+
 ## 🎯 분석 기반 핵심 원칙 (50개 레퍼런스 영상 분석 결과)
 
 ### 1. 영상 구조 (5단계, 총 50초)
@@ -279,12 +282,31 @@ class ShortsDirectorAgent:
 | **comparison** | 비교 (A vs B, 전후) | 주황색 | pop |
 
 ### 4. 애니메이션 효과 선택 가이드
-- **pop**: 기본, 빠른 등장 (120% → 100%)
+
+**기본 애니메이션 (6종)**
+- **pop**: 빠른 등장 (120% → 100%), 핵심 키워드용
 - **bounce**: 탄성 효과, 재미있는 느낌 (130% → 95% → 102% → 100%)
 - **shake**: 흔들림, 강조/놀라움 표현
 - **glow**: 블러에서 선명하게, 중요한 내용
 - **scale_up**: 작게 시작 → 커짐, 숫자/데이터에 적합
 - **fade_pop**: 투명+작게 → 나타남, 부드러운 등장
+
+**🔥 트렌디 애니메이션 (9종) - 숏폼 트렌드, 적극 활용 필수!**
+- **glitch**: RGB 분리 + 노이즈, 테크/사이버/충격적 반전, MZ세대 트렌드
+- **wave**: 글자별 물결 효과, 유쾌한 느낌, 음악/리듬 콘텐츠
+- **split_reveal**: 좌우에서 분리→합체, 결합/통합 개념
+- **elastic_drop**: 위에서 탄성 드롭+찌그러짐, 강한 임팩트/발표
+- **flash**: 플래시+빠른 등장, 놀라운 사실/충격/속보
+- **kinetic**: 글자별 다른 방향에서 등장, 역동적/스포츠/액션
+- **zoom_blur**: 줌+방사형 블러, 강한 임팩트/결론/핵심 메시지
+- **flip**: 3D Y축 뒤집기, 반전/전환/변화 강조
+- **stamp**: 도장 찍는 효과, 인증/확인/팩트체크
+
+⚡️ **창의적 애니메이션 원칙**:
+1. 같은 애니메이션 연속 사용 금지! 매 포인트 자막마다 다른 효과
+2. 트렌디 애니메이션 최소 50% 이상 사용
+3. 핵심 메시지에는 zoom_blur, stamp, flash 등 강한 효과
+4. 숏폼 트렌드 반영: glitch, kinetic, elastic_drop 적극 활용
 
 ### 5. 포인트 자막 배치 전략
 - **인트로**: question 유형 (호기심 유발)
@@ -385,7 +407,7 @@ class ShortsDirectorAgent:
                     "start_offset": 0.5,
                     "duration": 3,
                     "position": "center",
-                    "animation": "pop|bounce|shake|glow|scale_up|fade_pop"
+                    "animation": "pop|bounce|shake|glow|scale_up|fade_pop|glitch|wave|split_reveal|elastic_drop|flash|kinetic|zoom_blur|flip|stamp"
                 }},
                 {{
                     "type": "narration",
