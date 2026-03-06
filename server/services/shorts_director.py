@@ -2,13 +2,13 @@
 
 This is the central AI agent that:
 1. Receives a topic from user
-2. Researches content (from Doopedia for doopedia template, or web search for others)
+2. Researches content via web search (encyclopedia template or general)
 3. Calls Scenario Writer Agent to create storyline
 4. Creates a comprehensive production plan (작업지시서) with assets and effects
 5. Orchestrates all modules to produce the final video
 
 Information Sources:
-- template="doopedia": Uses Doopedia (두산백과) API for encyclopedia content
+- template="encyclopedia": Uses web search for encyclopedia-style content
 - template=None or other: Uses GPT-5.2 web search for general web information
 """
 
@@ -17,11 +17,6 @@ import json
 import re
 from pathlib import Path
 from typing import Optional, Literal
-from urllib.parse import quote
-
-import httpx
-from bs4 import BeautifulSoup
-
 from core.config import settings
 from core.logging import logger
 from services.llm import llm_service
@@ -29,7 +24,7 @@ from services.shorts_scenario_writer import scenario_writer_agent
 from services.remotion_guide import FULL_REMOTION_GUIDE, get_effect_recommendations_for_scene
 
 # Template types
-TemplateType = Literal["doopedia", "blank", None]
+TemplateType = Literal["encyclopedia", "blank", None]
 
 
 class ShortsDirectorAgent:
@@ -47,156 +42,7 @@ class ShortsDirectorAgent:
 
     def __init__(self):
         """Initialize the Shorts Director Agent."""
-        self.doopedia_search_url = "https://www.doopedia.co.kr/search/encyber/new_totalSearch.jsp"
-        self.doopedia_base_url = "https://www.doopedia.co.kr"
-
-    async def fetch_doopedia_content(self, keyword: str) -> dict:
-        """
-        Fetch content from Doopedia (두산백과사전).
-
-        두산백과 크롤링 프로세스:
-        1. POST 요청으로 AJAX 검색 결과 페이지 호출
-        2. 첫 번째 검색 결과에서 항목 URL(MAS_IDX) 추출
-        3. 항목 상세 페이지에서 제목, 요약, 본문 추출
-
-        Args:
-            keyword: Search keyword
-
-        Returns:
-            Dict with title, summary, content, and source URL
-        """
-        logger.info(f"Fetching Doopedia content for: {keyword}")
-
-        content_data = {
-            "keyword": keyword,
-            "title": keyword,
-            "summary": "",
-            "content": "",
-            "source_url": f"https://www.doopedia.co.kr/search?q={quote(keyword)}",
-            "found": False
-        }
-
-        try:
-            async with httpx.AsyncClient(timeout=30) as client:
-                headers = {
-                    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
-                    "Content-Type": "application/x-www-form-urlencoded",
-                    "X-Requested-With": "XMLHttpRequest",
-                }
-
-                # Step 1: AJAX 검색 결과 페이지 호출 (POST)
-                search_url = "https://www.doopedia.co.kr/search/encyber/new_totalSearch_result.jsp"
-                search_data = {
-                    "searchTerm": keyword,
-                    "category": "Dic",
-                    "pageNo": "1",
-                    "iPageSize": "10",
-                }
-
-                search_response = await client.post(
-                    search_url,
-                    data=search_data,
-                    headers=headers,
-                    follow_redirects=True
-                )
-                search_response.raise_for_status()
-
-                soup = BeautifulSoup(search_response.text, "html.parser")
-
-                # Step 2: 첫 번째 검색 결과에서 항목 링크 추출
-                entry_link = None
-                entry_links = soup.find_all("a", href=lambda h: h and "master.do" in h and "MAS_IDX" in h)
-
-                if entry_links:
-                    href = entry_links[0].get("href", "")
-                    entry_link = href if href.startswith("http") else self.doopedia_base_url + href
-                    logger.info(f"Found Doopedia entry: {entry_link}")
-
-                if not entry_link:
-                    logger.warning(f"No Doopedia search results for: {keyword}")
-                    content_data["summary"] = f"{keyword}에 대한 백과사전 검색 결과가 없습니다."
-                    return content_data
-
-                content_data["source_url"] = entry_link
-
-                # Step 3: 항목 상세 페이지 가져오기
-                article_headers = {
-                    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
-                }
-
-                article_response = await client.get(
-                    entry_link,
-                    headers=article_headers,
-                    follow_redirects=True
-                )
-                article_response.raise_for_status()
-
-                article_soup = BeautifulSoup(article_response.text, "html.parser")
-
-                # 제목 추출
-                title_elem = article_soup.select_one("h2.titleEntryNm, .titleEntryNm")
-                if title_elem:
-                    content_data["title"] = title_elem.get_text(strip=True)
-
-                # 요약 추출
-                summary_elem = article_soup.select_one("div.title")
-                if summary_elem:
-                    content_data["summary"] = summary_elem.get_text(strip=True)
-
-                # 본문 추출 - p 태그에서 의미있는 텍스트 찾기
-                content_texts = []
-
-                # 방법 1: p 태그에서 긴 텍스트 추출
-                all_p = article_soup.find_all("p")
-                for p in all_p:
-                    text = p.get_text(strip=True)
-                    # 100자 이상이고 광고/저작권 텍스트가 아닌 것
-                    if len(text) > 100 and "저작권" not in text and "광고" not in text:
-                        content_texts.append(text)
-                        if len(content_texts) >= 5:  # 최대 5개 단락
-                            break
-
-                # 방법 2: p 태그에서 못 찾으면 section에서 찾기
-                if not content_texts:
-                    section = article_soup.select_one("section.layout-wrap")
-                    if section:
-                        # 이미지 캡션 등 제외하고 텍스트 추출
-                        for elem in section.find_all(["p", "div"]):
-                            text = elem.get_text(strip=True)
-                            if len(text) > 80 and "저작권" not in text:
-                                # 반복되는 텍스트 제거
-                                if text not in content_texts and content_data["summary"] not in text:
-                                    content_texts.append(text)
-                                    if len(content_texts) >= 5:
-                                        break
-
-                content_data["content"] = "\n\n".join(content_texts)
-                content_data["found"] = bool(content_data["content"] or content_data["summary"])
-
-                if content_data["found"]:
-                    logger.info(f"Successfully fetched Doopedia content for: {keyword}")
-                    logger.info(f"  Title: {content_data['title']}")
-                    logger.info(f"  Summary length: {len(content_data['summary'])} chars")
-                    logger.info(f"  Content length: {len(content_data['content'])} chars")
-                else:
-                    logger.warning(f"No content found in Doopedia article for: {keyword}")
-                    content_data["summary"] = f"{keyword}에 대한 백과사전 정보를 찾지 못했습니다."
-
-                return content_data
-
-        except Exception as e:
-            logger.error(f"Failed to fetch Doopedia content: {e}")
-            import traceback
-            logger.error(traceback.format_exc())
-            return {
-                "keyword": keyword,
-                "title": keyword,
-                "summary": f"{keyword}에 대한 정보 수집 중 오류 발생: {str(e)}",
-                "content": "",
-                "source_url": f"https://www.doopedia.co.kr/search?q={quote(keyword)}",
-                "found": False,
-                "error": str(e)
-            }
+        pass
 
     def _get_director_style_guide(self, style: str) -> str:
         """Get style-specific guide for production plan.
@@ -551,7 +397,7 @@ class ShortsDirectorAgent:
 
             # Add reference info
             plan["reference"] = {
-                "source": "doopedia",
+                "source": reference_content.get("source_type", "web_search"),
                 "url": reference_content.get("source_url", ""),
                 "found": reference_content.get("found", False)
             }
@@ -680,7 +526,7 @@ class ShortsDirectorAgent:
 
         웹 검색 기반 정보 수집:
         - GPT-5.2의 웹 검색 기능을 활용하여 최신 정보 수집
-        - 두산백과 템플릿이 아닌 경우 기본 정보 소스로 사용
+        - 백과사전 템플릿이 아닌 경우 기본 정보 소스로 사용
 
         Args:
             keyword: Search keyword
@@ -720,19 +566,17 @@ class ShortsDirectorAgent:
         duration: int = 60,
         style: str = "educational",
         aspect_ratio: str = "9:16",
-        template: TemplateType = None,  # 템플릿 타입 (doopedia, blank, None)
+        template: TemplateType = None,  # 템플릿 타입 (encyclopedia, blank, None)
         skip_research: bool = False,  # 정보 수집 스킵 (테스트용)
         context: str = None,  # 직접 컨텍스트 제공 (테스트용)
         output_dir: Optional[Path] = None,  # 시나리오 저장 디렉토리
-        # Legacy parameters for backwards compatibility
-        skip_doopedia: bool = None,  # Deprecated: use template instead
     ) -> dict:
         """
         Main entry point: Create a complete production plan.
 
         프로세스:
         1. 정보 수집 (템플릿에 따라 소스 선택)
-           - template="doopedia": 두산백과 API 사용
+           - template="encyclopedia": 백과사전 API 사용
            - template=None/other: GPT-5.2 웹 검색 사용
         2. Scenario Writer Agent에게 줄거리/시나리오 생성 요청
         3. 디렉터가 시나리오를 받아 에셋/효과 기획
@@ -743,23 +587,14 @@ class ShortsDirectorAgent:
             duration: Target duration in seconds
             style: Video style (educational, engaging, dramatic, humorous)
             aspect_ratio: Video aspect ratio
-            template: Template type ("doopedia" for 두산백과, None for web search)
+            template: Template type ("encyclopedia" for reference content, None for web search)
             skip_research: Skip information research (for testing)
             context: 직접 제공되는 레퍼런스 컨텍스트 (skip_research=True일 때 사용)
             output_dir: 시나리오 및 에셋 저장 디렉토리
-            skip_doopedia: [Deprecated] Use template parameter instead
 
         Returns:
             Complete production plan ready for execution
         """
-        # Handle legacy skip_doopedia parameter
-        if skip_doopedia is not None:
-            logger.warning("skip_doopedia is deprecated. Use template='doopedia' instead.")
-            if skip_doopedia:
-                skip_research = True
-            elif template is None:
-                # If skip_doopedia=False was explicitly set, use doopedia
-                template = "doopedia"
 
         logger.info(f"Creating production plan for topic: {topic}, template: {template}")
 
@@ -775,18 +610,18 @@ class ShortsDirectorAgent:
         }
 
         if not skip_research and not context:
-            if template == "doopedia":
-                # 두산백과 템플릿: Doopedia API 사용
+            if template == "encyclopedia":
+                # 백과사전 템플릿: Encyclopedia API 사용
                 try:
-                    logger.info(f"[Doopedia Template] Fetching Doopedia content for: {topic}")
-                    reference_content = await self.fetch_doopedia_content(topic)
-                    reference_content["source_type"] = "doopedia"
+                    logger.info(f"[Encyclopedia Template] Fetching encyclopedia content for: {topic}")
+                    reference_content = await self.fetch_encyclopedia_content(topic)
+                    reference_content["source_type"] = "encyclopedia"
                     if reference_content.get("found"):
-                        logger.info(f"Doopedia content fetched successfully: {reference_content.get('title')}")
+                        logger.info(f"Encyclopedia content fetched successfully: {reference_content.get('title')}")
                     else:
-                        logger.warning(f"No Doopedia content found for: {topic}, using AI knowledge")
+                        logger.warning(f"No encyclopedia content found for: {topic}, using AI knowledge")
                 except Exception as e:
-                    logger.warning(f"Doopedia fetch failed, using AI knowledge: {e}")
+                    logger.warning(f"Encyclopedia fetch failed, using AI knowledge: {e}")
             else:
                 # 일반 템플릿: GPT-5.2 웹 검색 사용
                 try:
@@ -829,7 +664,7 @@ class ShortsDirectorAgent:
         # 템플릿 정보 추가
         plan["template"] = template
 
-        # Reference source 정보 업데이트 (기존 doopedia 하드코딩 대신 실제 소스 반영)
+        # Reference source 정보 업데이트
         plan["reference"] = {
             "source": reference_content.get("source_type", "web_search"),
             "url": reference_content.get("source_url", ""),
@@ -851,7 +686,7 @@ class ShortsDirectorAgent:
             plan: Production plan to validate
             target_duration: Target video duration
             aspect_ratio: Video aspect ratio
-            template: Template type (doopedia, blank, None)
+            template: Template type (encyclopedia, blank, None)
         """
 
         # Ensure metadata exists
@@ -881,12 +716,12 @@ class ShortsDirectorAgent:
             )
             scenes = plan["scenes"]
 
-        # Opening/Closing 씬 추가 (두산백과 템플릿일 때만)
-        if template == "doopedia":
-            # Add opening scene (scene_0) with doopedia logo
-            plan = self._add_opening_scene(plan, use_doopedia_logo=True)
-            # Add closing scene (scene_N+1) with doopedia logo
-            plan = self._add_closing_scene(plan, use_doopedia_logo=True)
+        # Opening/Closing 씬 추가 (백과사전 템플릿일 때만)
+        if template == "encyclopedia":
+            # Add opening scene (scene_0) with logo
+            plan = self._add_opening_scene(plan, use_logo=True)
+            # Add closing scene (scene_N+1) with logo
+            plan = self._add_closing_scene(plan, use_logo=True)
         else:
             # 일반 템플릿: Opening/Closing 씬 없음 (로고 없음)
             # Opening과 Closing은 프로젝트 설정에서 사용자가 직접 활성화해야 함
@@ -1041,7 +876,7 @@ class ShortsDirectorAgent:
 
         return plan
 
-    def _add_opening_scene(self, plan: dict, use_doopedia_logo: bool = False) -> dict:
+    def _add_opening_scene(self, plan: dict, use_logo: bool = False) -> dict:
         """
         오프닝 씬 (scene_0) 추가.
 
@@ -1049,13 +884,13 @@ class ShortsDirectorAgent:
         - duration: 3초
         - scene_type: "opening"
         - 배경: 첫 번째 콘텐츠 씬의 이미지 사용 (흑백 → 컬러 전환)
-        - 로고: doopedia 로고 (두산백과 템플릿일 때만)
+        - 로고: 백과사전 템플릿일 때만
         - 메인 키워드: 주제 텍스트 (중앙)
         - 효과: Ken Burns 줌인, 흑백→컬러 전환
 
         Args:
             plan: Production plan
-            use_doopedia_logo: Whether to use doopedia logo (only for doopedia template)
+            use_logo: Whether to use logo (only for encyclopedia template)
         """
         scenes = plan.get("scenes", [])
 
@@ -1106,7 +941,7 @@ class ShortsDirectorAgent:
                 "use_first_scene_image": True,  # 첫 번째 씬 이미지 재사용 플래그
             },
             "opening_config": {
-                "logo_src": "/api/static/doopedia_logo.png" if use_doopedia_logo else "",
+                "logo_src": "/api/static/logo.png" if use_logo else "",
                 "main_keyword": main_keyword,
                 "subtitle": subtitle,
                 "effects": {
@@ -1120,7 +955,7 @@ class ShortsDirectorAgent:
                         {"type": "main_keyword", "position": "center", "animation": "pop"},
                         {"type": "subtitle", "position": "below-keyword", "animation": "fade"},
                         {"type": "frame", "color": "#5B8BD9", "style": "rounded"},
-                    ] if use_doopedia_logo else [
+                    ] if use_logo else [
                         {"type": "main_keyword", "position": "center", "animation": "pop"},
                         {"type": "subtitle", "position": "below-keyword", "animation": "fade"},
                     ]
@@ -1158,7 +993,7 @@ class ShortsDirectorAgent:
 
         return plan
 
-    def _add_closing_scene(self, plan: dict, use_doopedia_logo: bool = False) -> dict:
+    def _add_closing_scene(self, plan: dict, use_logo: bool = False) -> dict:
         """
         클로징 씬 (scene_N+1) 추가.
 
@@ -1166,13 +1001,13 @@ class ShortsDirectorAgent:
         - duration: 3초
         - scene_type: "closing"
         - 배경: 마지막 콘텐츠 씬의 이미지 사용 (어두운 오버레이)
-        - 로고: doopedia 로고 (두산백과 템플릿일 때만)
+        - 로고: 백과사전 템플릿일 때만
         - CTA 텍스트: "다음 영상을 기대해주세요" 등
         - 효과: 어두워지는 오버레이, 로고 페이드인
 
         Args:
             plan: Production plan
-            use_doopedia_logo: Whether to use doopedia logo (only for doopedia template)
+            use_logo: Whether to use logo (only for encyclopedia template)
         """
         scenes = plan.get("scenes", [])
 
@@ -1232,12 +1067,12 @@ class ShortsDirectorAgent:
                 "use_last_scene_image": True,  # 마지막 씬 이미지 재사용 플래그
             },
             "closing_config": {
-                "logo_src": "/api/static/doopedia_logo.png" if use_doopedia_logo else "",
+                "logo_src": "/api/static/logo.png" if use_logo else "",
                 "cta_text": cta_text,
                 "channel_name": channel_name,
                 "effects": {
                     "dark_overlay": True,
-                    "logo_fade_in": use_doopedia_logo,
+                    "logo_fade_in": use_logo,
                 },
                 "overlay_elements": (
                     [
@@ -1245,7 +1080,7 @@ class ShortsDirectorAgent:
                         {"type": "logo", "position": "center", "size": "xlarge"},
                         {"type": "cta_text", "position": "below-logo", "animation": "fade"},
                         {"type": "channel_name", "position": "bottom", "animation": "fade"},
-                    ] if use_doopedia_logo else [
+                    ] if use_logo else [
                         {"type": "dark_overlay", "opacity": 0.5},
                         {"type": "cta_text", "position": "center", "animation": "fade"},
                     ]

@@ -17,7 +17,7 @@ AI 기반 숏폼 영상 자동 생성 플랫폼
 키워드 입력 → 시나리오 생성 → 이미지/영상 생성 → TTS → 자막 배치 → 완성
 ```
 
-- 두피디아/웹 검색 기반 정보 수집
+- 웹 검색 기반 정보 수집
 - AI 시나리오 자동 생성 (5단계 구조)
 - Google Gemini 이미지 생성
 - OpenAI TTS 나레이션
@@ -120,7 +120,7 @@ npm run dev
    - 영상 길이: 30초 / 60초 / 90초
    - 스타일: educational / engaging / dramatic / humorous
    - 화면 비율: 9:16 (세로) / 16:9 (가로) / 1:1 (정사각형)
-   - 템플릿: doopedia (두피디아 스타일) / blank
+   - 템플릿: encyclopedia (백과사전 스타일) / blank
 4. **생성 시작** 클릭
 5. 생성 완료 후 **타임라인 편집기**에서 결과 확인 및 수정
 6. **Export**로 MP4 다운로드
@@ -181,7 +181,7 @@ curl -X POST http://localhost:9001/api/shorts/generate \
     "duration": 60,
     "style": "educational",
     "aspect_ratio": "9:16",
-    "template": "doopedia"
+    "template": "encyclopedia"
   }'
 ```
 

@@ -158,7 +158,7 @@ export function WelcomePage() {
         ...selectedTemplate.closing,
         title: projectName,
       },
-      selectedTemplate.id as 'doopedia' | 'blank' | null // Pass template ID
+      selectedTemplate.id as 'encyclopedia' | 'blank' | null // Pass template ID
     );
 
     setShowTemplateModal(false);
@@ -651,9 +651,9 @@ export function WelcomePage() {
                   <div className="flex items-start gap-3">
                     <div className={cn(
                       'w-12 h-12 rounded-xl flex items-center justify-center shrink-0',
-                      template.id === 'doopedia' ? 'bg-emerald-500/20' : 'bg-zinc-700/50'
+                      template.id === 'encyclopedia' ? 'bg-emerald-500/20' : 'bg-zinc-700/50'
                     )}>
-                      {template.id === 'doopedia' ? (
+                      {template.id === 'encyclopedia' ? (
                         <BookOpen className="w-6 h-6 text-emerald-400" />
                       ) : (
                         <Film className="w-6 h-6 text-zinc-400" />

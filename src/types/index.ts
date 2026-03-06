@@ -31,9 +31,9 @@ export interface ProjectTemplate {
 // Built-in templates
 export const PROJECT_TEMPLATES: ProjectTemplate[] = [
   {
-    id: 'doopedia',
-    name: '두산백과',
-    description: '두피디아 스타일의 백과사전 쇼츠',
+    id: 'encyclopedia',
+    name: '백과사전',
+    description: '백과사전 스타일의 교육 쇼츠',
     category: 'encyclopedia',
     aspectRatio: '9:16',
     resolution: '1080p',
@@ -42,13 +42,11 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
       enabled: true,
       duration: 3,
       title: '',
-      logoSrc: '/doopedia_logo.png', // Will be converted to HTTP URL
     },
     closing: {
       enabled: true,
       duration: 2,
       title: '',
-      logoSrc: '/doopedia_logo.png',
     },
     aiSettings: {
       imageStyle: 'educational',
@@ -76,7 +74,7 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
 ];
 
 // Template type for project
-export type TemplateType = 'doopedia' | 'blank' | null;
+export type TemplateType = 'encyclopedia' | 'blank' | null;
 
 // Project Types
 export interface Project {

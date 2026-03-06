@@ -36,9 +36,7 @@ class ProductionPlanRequest(BaseModel):
     duration: int = 60  # Target duration in seconds
     style: str = "educational"  # educational, engaging, dramatic, humorous
     aspect_ratio: str = "9:16"  # 9:16, 16:9, 1:1
-    template: Optional[str] = None  # Template type: "doopedia", "blank", or None (web search)
-    # Legacy parameter - deprecated, use template instead
-    skip_doopedia: Optional[bool] = None  # [Deprecated] Use template="doopedia" instead
+    template: Optional[str] = None  # Template type: "encyclopedia", "blank", or None (web search)
 
 
 class ExecutePlanRequest(BaseModel):
@@ -56,12 +54,10 @@ class GenerateShortsRequest(BaseModel):
     duration: int = 60
     style: str = "educational"
     aspect_ratio: str = "9:16"
-    template: Optional[str] = None  # Template type: "doopedia", "blank", or None (web search)
+    template: Optional[str] = None  # Template type: "encyclopedia", "blank", or None (web search)
     generate_narration: bool = True
     voice: str = "nova"
     max_videos: int = 2
-    # Legacy parameter - deprecated, use template instead
-    skip_doopedia: Optional[bool] = None  # [Deprecated] Use template="doopedia" instead
 
 
 @router.post("/plan")
@@ -71,7 +67,7 @@ async def create_production_plan(request: ProductionPlanRequest):
 
     Step 1 of the shorts generation process:
     1. Fetches information (source depends on template)
-       - template="doopedia": Fetches from Doopedia (두산백과)
+       - template="encyclopedia": Uses encyclopedia API
        - template=None/other: Uses GPT-5.2 web search
     2. Generates a comprehensive production plan using GPT-5.2
     3. Returns the plan with detailed specifications for:
@@ -92,7 +88,6 @@ async def create_production_plan(request: ProductionPlanRequest):
             style=request.style,
             aspect_ratio=request.aspect_ratio,
             template=request.template,
-            skip_doopedia=request.skip_doopedia,  # Legacy support
         )
 
         return {
@@ -156,7 +151,6 @@ async def generate_shorts(request: GenerateShortsRequest):
             style=request.style,
             aspect_ratio=request.aspect_ratio,
             template=request.template,
-            skip_doopedia=request.skip_doopedia,  # Legacy support
         )
 
         # Step 2: Execute plan
@@ -197,8 +191,8 @@ async def generate_shorts_stream(request: GenerateShortsRequest):
         try:
             # Step 1: Create plan
             # 정보 수집 메시지 (템플릿에 따라 다르게)
-            if request.template == "doopedia":
-                info_message = "두산백과에서 정보 수집 중..."
+            if request.template == "encyclopedia":
+                info_message = "백과사전에서 정보 수집 중..."
             else:
                 info_message = "웹에서 정보 수집 중..."
 
@@ -213,7 +207,6 @@ async def generate_shorts_stream(request: GenerateShortsRequest):
                 style=request.style,
                 aspect_ratio=request.aspect_ratio,
                 template=request.template,
-                skip_doopedia=request.skip_doopedia,  # Legacy support
             )
 
             yield json.dumps({

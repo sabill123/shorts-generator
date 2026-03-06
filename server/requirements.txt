@@ -19,7 +19,7 @@ numpy>=1.24.0
 # Utilities
 python-dotenv>=1.0.0
 
-# Web scraping (for Doopedia)
+# Web scraping
 beautifulsoup4>=4.12.0
 
 # Optional: for better async support

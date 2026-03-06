@@ -1607,7 +1607,7 @@ class ShortsOrchestrator:
                 "isOpening": True,
                 # AI Director가 생성한 오프닝 설정
                 "opening_config": {
-                    "logo_src": opening_config.get("logo_src", "/api/static/doopedia_logo.png"),
+                    "logo_src": opening_config.get("logo_src", "/api/static/logo.png"),
                     "main_keyword": opening_config.get("main_keyword", metadata.get("topic", "")),
                     "subtitle": opening_config.get("subtitle", ""),
                     "effects": opening_config.get("effects", {
@@ -1968,7 +1968,7 @@ class ShortsOrchestrator:
                     "isClosing": True,
                     # AI Director가 생성한 클로징 설정
                     "closing_config": {
-                        "logo_src": closing_config.get("logo_src", "/api/static/doopedia_logo.png"),
+                        "logo_src": closing_config.get("logo_src", "/api/static/logo.png"),
                         "cta_text": closing_config.get("cta_text", "다음 영상을 기대해주세요"),
                         "channel_name": closing_config.get("channel_name", metadata.get("title", "")),
                         "effects": closing_config.get("effects", {
@@ -3038,10 +3038,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             content_duration = metadata.get("total_duration", 60)
             
             opening_config = {
-                "enabled": True, "duration": 3, "title": title, "logoSrc": "/doopedia_logo.png",
+                "enabled": True, "duration": 3, "title": title, "logoSrc": "/logo.png",
             }
             closing_config = {
-                "enabled": True, "duration": 3, "title": title, "logoSrc": "/doopedia_logo.png",
+                "enabled": True, "duration": 3, "title": title, "logoSrc": "/logo.png",
             }
 
             if not output_filename:
@@ -3181,10 +3181,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             content_duration = metadata.get("total_duration", 60)
             
             opening_config = {
-                "enabled": True, "duration": 3, "title": title, "logoSrc": "/doopedia_logo.png",
+                "enabled": True, "duration": 3, "title": title, "logoSrc": "/logo.png",
             }
             closing_config = {
-                "enabled": True, "duration": 3, "title": title, "logoSrc": "/doopedia_logo.png",
+                "enabled": True, "duration": 3, "title": title, "logoSrc": "/logo.png",
             }
 
             if not output_filename:
@@ -3324,10 +3324,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             content_duration = metadata.get("total_duration", 60)
             
             opening_config = {
-                "enabled": True, "duration": 3, "title": title, "logoSrc": "/doopedia_logo.png",
+                "enabled": True, "duration": 3, "title": title, "logoSrc": "/logo.png",
             }
             closing_config = {
-                "enabled": True, "duration": 3, "title": title, "logoSrc": "/doopedia_logo.png",
+                "enabled": True, "duration": 3, "title": title, "logoSrc": "/logo.png",
             }
 
             if not output_filename:
@@ -3524,14 +3524,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 "enabled": True,
                 "duration": 3,
                 "title": title,
-                "logoSrc": "/doopedia_logo.png",
+                "logoSrc": "/logo.png",
             }
 
             closing_config = {
                 "enabled": True,
                 "duration": 3,  # 오프닝과 동일
                 "title": title,
-                "logoSrc": "/doopedia_logo.png",
+                "logoSrc": "/logo.png",
             }
 
             # ============================================================
@@ -4088,10 +4088,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         media_type: str = "image",  # "image" or "video"
     ):
         """
-        오프닝 클립 생성 (0-3초) - doopedia 레퍼런스 스타일 v2.
+        오프닝 클립 생성 (0-3초) - 레퍼런스 스타일 v2.
 
         레퍼런스 분석 결과 (tests/refdata_video 기반):
-        - doopedia 로고 (상단 중앙, 컬러 유지)
+        - 로고 (상단 중앙, 컬러 유지)
         - 컬러 도트 3개씩 (로고 양쪽: 파랑/청록/초록)
         - 둥근 모서리 **파란색** 테두리 프레임
         - 재생 버튼 (▶) 반투명 원형 배경
@@ -4322,12 +4322,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         vf = ",".join(vf_parts)
 
         # 로고 이미지 경로
-        logo_path = Path(__file__).parent.parent.parent / "doopedia_logo.png"
+        logo_path = Path(__file__).parent.parent.parent / "logo.png"
 
         # 로고 존재 확인 및 로깅
         logger.info(f"Opening clip: logo_path={logo_path}, exists={logo_path.exists()}")
         if not logo_path.exists():
-            logger.warning(f"Doopedia logo not found at {logo_path}")
+            logger.warning(f"Logo not found at {logo_path}")
 
         # 로고 크기 및 위치 계산 (상단 중앙)
         logo_width = int(width * 0.22)  # 화면 너비의 22%
@@ -4502,7 +4502,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         vf = ",".join(vf_parts)
 
         # 로고 이미지 경로
-        logo_path = Path(__file__).parent.parent.parent / "doopedia_logo.png"
+        logo_path = Path(__file__).parent.parent.parent / "logo.png"
 
         # 로고 크기 및 위치 (클로징에서는 더 크게)
         logo_width = int(width * 0.35)  # 화면 너비의 35%

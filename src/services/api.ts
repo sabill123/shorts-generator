@@ -1168,8 +1168,7 @@ export const shortsApi = {
       duration?: number;
       style?: 'educational' | 'engaging' | 'dramatic' | 'humorous';
       aspect_ratio?: '9:16' | '16:9' | '1:1';
-      template?: 'doopedia' | 'blank' | null;
-      skip_doopedia?: boolean; // Legacy - deprecated, use template instead
+      template?: 'encyclopedia' | 'blank' | null;
     } = {}
   ): Promise<{ success: boolean; plan: ShortsPlan }> {
     const response = await apiClient.post('/shorts/plan', {
@@ -1178,7 +1177,6 @@ export const shortsApi = {
       style: options.style || 'educational',
       aspect_ratio: options.aspect_ratio || '9:16',
       template: options.template || null,
-      skip_doopedia: options.skip_doopedia, // Legacy support
     });
     return response.data;
   },
@@ -1212,8 +1210,7 @@ export const shortsApi = {
       duration?: number;
       style?: 'educational' | 'engaging' | 'dramatic' | 'humorous';
       aspect_ratio?: '9:16' | '16:9' | '1:1';
-      template?: 'doopedia' | 'blank' | null;
-      skip_doopedia?: boolean; // Legacy - deprecated, use template instead
+      template?: 'encyclopedia' | 'blank' | null;
       generate_narration?: boolean;
       voice?: string;
     } = {}
@@ -1224,7 +1221,6 @@ export const shortsApi = {
       style: options.style || 'educational',
       aspect_ratio: options.aspect_ratio || '9:16',
       template: options.template || null,
-      skip_doopedia: options.skip_doopedia, // Legacy support
       generate_narration: options.generate_narration ?? true,
       voice: options.voice || 'nova',
     }, {
@@ -1243,8 +1239,7 @@ export const shortsApi = {
       duration?: number;
       style?: 'educational' | 'engaging' | 'dramatic' | 'humorous';
       aspect_ratio?: '9:16' | '16:9' | '1:1';
-      template?: 'doopedia' | 'blank' | null;
-      skip_doopedia?: boolean; // Legacy - deprecated, use template instead
+      template?: 'encyclopedia' | 'blank' | null;
       generate_narration?: boolean;
       voice?: string;
     } = {}
@@ -1255,7 +1250,6 @@ export const shortsApi = {
       style: options.style || 'educational',
       aspect_ratio: options.aspect_ratio || '9:16',
       template: options.template || null,
-      skip_doopedia: options.skip_doopedia, // Legacy support
       generate_narration: options.generate_narration ?? true,
       voice: options.voice || 'nova',
     };

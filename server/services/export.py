@@ -163,9 +163,9 @@ class ExportService:
         if url.startswith('/api/'):
             return f"{backend_url}{url}"
 
-        # Convert /doopedia_logo.png to HTTP URL
-        if url == '/doopedia_logo.png' or url.endswith('/doopedia_logo.png'):
-            return f"{backend_url}/api/static/doopedia_logo.png"
+        # Convert /logo.png to HTTP URL
+        if url == '/logo.png' or url.endswith('/logo.png'):
+            return f"{backend_url}/api/static/logo.png"
 
         return url
 

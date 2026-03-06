@@ -21,7 +21,7 @@ AI 숏츠 영상 생성 (키워드 → 완성 플랜)
   "duration": 60,
   "style": "educational",
   "aspect_ratio": "9:16",
-  "template": "doopedia"
+  "template": "encyclopedia"
 }
 ```
 
@@ -31,7 +31,7 @@ AI 숏츠 영상 생성 (키워드 → 완성 플랜)
 | duration | int | X | 목표 길이 (기본: 60초) |
 | style | string | X | 스타일: educational, engaging, dramatic, humorous |
 | aspect_ratio | string | X | 화면 비율: 9:16, 16:9, 1:1, 4:5 |
-| template | string | X | 템플릿: doopedia, blank |
+| template | string | X | 템플릿: encyclopedia, blank |
 
 **Response**
 ```json

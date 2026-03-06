@@ -1,7 +1,7 @@
 """Shorts Scenario Writer Agent - Creates storyline and content for short-form videos.
 
 This agent is responsible for:
-1. Receiving encyclopedia content (from Doopedia)
+1. Receiving encyclopedia/reference content
 2. Creating engaging storyline/script tailored to the target duration
 3. Structuring content for educational short-form videos
 4. Returning structured scenario for Director Agent to use
@@ -49,7 +49,7 @@ class ShortsScenarioWriterAgent:
 
         Args:
             topic: Main topic/keyword
-            encyclopedia_content: Dict containing title, summary, content from Doopedia
+            encyclopedia_content: Dict containing title, summary, content
             duration: Target video duration in seconds
             style: Content style (educational, engaging, dramatic, humorous)
             output_dir: Optional directory to save scenario files
@@ -392,7 +392,7 @@ class ShortsScenarioWriterAgent:
         with open(encyclopedia_file, "w", encoding="utf-8") as f:
             json.dump({
                 "keyword": topic,
-                "source": "doopedia",
+                "source": "encyclopedia",
                 **encyclopedia_content
             }, f, ensure_ascii=False, indent=2)
 

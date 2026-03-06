@@ -182,7 +182,7 @@ export function Preview() {
     // Pass ALL clips to ShortformComposition
     // ShortformComposition will detect existing opening/closing clips and skip duplicate rendering
     // BE ensures closing clips are always pure closing (no narration) - see shorts_director._add_closing_scene
-    // NOTE: logoSrc only set if project has explicit opening/closing config (e.g., from doopedia template)
+    // NOTE: logoSrc only set if project has explicit opening/closing config (e.g., from encyclopedia template)
     return {
       project,
       clips: allClips, // Include all clips
@@ -190,7 +190,7 @@ export function Preview() {
         enabled: project.opening?.enabled ?? true, // Enable by default for preview
         duration: openingClip?.duration || firstMediaClip?.duration || 3,
         title: project.opening?.title || project.name || '',
-        logoSrc: project.opening?.logoSrc || '',  // Empty by default - no doopedia logo unless explicitly set
+        logoSrc: project.opening?.logoSrc || '',  // Empty by default - no logo unless explicitly set
       },
       closing: {
         enabled: project.closing?.enabled ?? true, // Enable by default for preview
@@ -198,7 +198,7 @@ export function Preview() {
         // If no closing clip, add separate closing scene (2s)
         duration: hasClosingInTimeline ? 0 : 2,
         title: project.closing?.title || project.name || '',
-        logoSrc: project.closing?.logoSrc || '',  // Empty by default - no doopedia logo unless explicitly set
+        logoSrc: project.closing?.logoSrc || '',  // Empty by default - no logo unless explicitly set
       },
       // Pass flags for Preview.tsx to know about existing clips
       _hasOpeningInTimeline: hasOpeningInTimeline,

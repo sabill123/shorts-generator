@@ -1363,8 +1363,8 @@ export function AICommandPanel() {
                 )}
               />
               <p className="text-xs text-zinc-500 mt-1">
-                {project?.template === 'doopedia'
-                  ? '두산백과에서 정보를 수집하여 영상을 기획합니다'
+                {project?.template === 'encyclopedia'
+                  ? '웹에서 정보를 수집하여 영상을 기획합니다'
                   : '웹에서 정보를 수집하여 영상을 기획합니다'}
               </p>
             </div>
@@ -1584,8 +1584,8 @@ export function AICommandPanel() {
                 <div>
                   <p className="text-xs text-zinc-300 font-medium mb-1">생성 과정</p>
                   <p className="text-xs text-zinc-500">
-                    {project?.template === 'doopedia'
-                      ? '1. 두산백과에서 정보 수집 → 2. AI 기획안 작성 → 3. 이미지/비디오 생성 → 4. 나레이션 생성 → 5. 타임라인 자동 배치'
+                    {project?.template === 'encyclopedia'
+                      ? '1. 웹에서 정보 수집 → 2. AI 기획안 작성 → 3. 이미지/비디오 생성 → 4. 나레이션 생성 → 5. 타임라인 자동 배치'
                       : '1. 웹에서 정보 수집 → 2. AI 기획안 작성 → 3. 이미지/비디오 생성 → 4. 나레이션 생성 → 5. 타임라인 자동 배치'}
                   </p>
                 </div>

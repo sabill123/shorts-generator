@@ -58,20 +58,20 @@ export const ShortformComposition: React.FC<ShortformCompositionProps> = ({
 
   // Default opening/closing settings
   // CHANGED: Default to FALSE - only enable if explicitly set in timeline data
-  // This prevents auto-generated opening/closing scenes with doopedia logo
-  // NOTE: logoSrc defaults to empty string - only doopedia template should have logo
+  // This prevents auto-generated opening/closing scenes with logo
+  // NOTE: logoSrc defaults to empty string - only encyclopedia template should have logo
   const openingConfig = {
     enabled: opening?.enabled ?? false,  // Default FALSE - no auto opening
     duration: opening?.duration ?? 3,
     title: opening?.title || timelineData.project?.name || '',
-    logoSrc: opening?.logoSrc || '',  // Empty by default - no doopedia logo
+    logoSrc: opening?.logoSrc || '',  // Empty by default - no logo
   };
 
   const closingConfig = {
     enabled: closing?.enabled ?? false,  // Default FALSE - no auto closing
     duration: closing?.duration ?? 3,
     title: closing?.title || timelineData.project?.name || '',
-    logoSrc: closing?.logoSrc || '',  // Empty by default - no doopedia logo
+    logoSrc: closing?.logoSrc || '',  // Empty by default - no logo
   };
 
   // Calculate time offsets

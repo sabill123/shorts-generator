@@ -314,7 +314,7 @@ class RemotionRenderService:
         # Logo URL for Remotion - use HTTP URL since Remotion's headless Chrome
         # cannot access file:// URLs due to security restrictions
         backend_url = "http://localhost:9001"
-        default_logo_src = f"{backend_url}/api/static/doopedia_logo.png"
+        default_logo_src = f"{backend_url}/api/static/logo.png"
 
         # Default opening/closing config
         # CHANGED: Default to FALSE to prevent auto-generated opening/closing
