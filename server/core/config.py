@@ -13,10 +13,10 @@ class Settings(BaseSettings):
     output_dir: Path = base_dir / "output"
     cache_dir: Path = base_dir / "cache"
 
-    # Letsur LLM Gateway (GPT-5.2)
-    letsur_api_key: str = ""
-    letsur_base_url: str = "https://gateway.letsur.ai/v1"
-    letsur_model: str = "gpt-5.2"
+    # LLM API (OpenAI-compatible)
+    llm_api_key: str = ""
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_model: str = "gpt-4o"
 
     # OpenAI (Whisper, TTS)
     openai_api_key: str = ""

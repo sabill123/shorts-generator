@@ -1,4 +1,4 @@
-"""LLM service using Letsur Gateway (GPT-5.2)."""
+"""LLM service using OpenAI-compatible API."""
 
 import asyncio
 import json
@@ -18,12 +18,12 @@ class LLMService:
     """LLM service for script generation, subtitle correction, content analysis."""
 
     def __init__(self):
-        """Initialize LLM client with Letsur Gateway."""
+        """Initialize LLM client."""
         self.client = openai.OpenAI(
-            base_url=settings.letsur_base_url,
-            api_key=settings.letsur_api_key,
+            base_url=settings.llm_base_url,
+            api_key=settings.llm_api_key,
         )
-        self.model = settings.letsur_model
+        self.model = settings.llm_model
 
     async def generate_script(
         self,

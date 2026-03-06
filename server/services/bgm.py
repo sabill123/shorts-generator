@@ -99,8 +99,8 @@ class BGMService:
         if self._llm_client is None:
             import openai
             self._llm_client = openai.OpenAI(
-                base_url=settings.letsur_base_url,
-                api_key=settings.letsur_api_key,
+                base_url=settings.llm_base_url,
+                api_key=settings.llm_api_key,
             )
         return self._llm_client
 
@@ -155,7 +155,7 @@ Generate the perfect BGM style prompt."""
 
             def _generate():
                 response = self.llm_client.chat.completions.create(
-                    model=settings.letsur_model,
+                    model=settings.llm_model,
                     messages=[
                         {"role": "system", "content": BGM_PROMPT_SYSTEM},
                         {"role": "user", "content": user_prompt},

@@ -1,4 +1,4 @@
-"""Image generation API using Gemini 3 Pro Image via Letsur Gateway."""
+"""Image generation API using Gemini 3 Pro Image."""
 
 from typing import Optional, Literal
 from uuid import uuid4
@@ -155,7 +155,7 @@ async def list_models():
                 "id": "gemini-3-pro-image-preview",
                 "name": "Gemini 3 Pro Image",
                 "provider": "gemini",
-                "description": "Google's latest multimodal image generation via Letsur Gateway",
+                "description": "Google's latest multimodal image generation model",
                 "default": True,
             },
             {

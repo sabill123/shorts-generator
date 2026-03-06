@@ -29,12 +29,12 @@ class ShortsScenarioWriterAgent:
     """
 
     def __init__(self):
-        """Initialize the Scenario Writer Agent with GPT-5.2."""
+        """Initialize the Scenario Writer Agent."""
         self.client = openai.OpenAI(
-            base_url=settings.letsur_base_url,
-            api_key=settings.letsur_api_key,
+            base_url=settings.llm_base_url,
+            api_key=settings.llm_api_key,
         )
-        self.model = "gpt-5.2"  # 명시적으로 GPT-5.2 사용
+        self.model = settings.llm_model
 
     async def create_scenario(
         self,

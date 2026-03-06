@@ -1,4 +1,4 @@
-"""Image generation service using Gemini 3 Pro Image via Letsur Gateway."""
+"""Image generation service using Gemini 3 Pro Image."""
 
 import asyncio
 import base64
@@ -19,8 +19,8 @@ class ImageGenerationService:
 
     def __init__(self):
         """Initialize image generation service."""
-        self.letsur_api_key = settings.letsur_api_key
-        self.letsur_base_url = settings.letsur_base_url
+        self.llm_api_key = settings.llm_api_key
+        self.llm_base_url = settings.llm_base_url
         self.stability_api_key = settings.stability_api_key
 
         # Ensure temp directory exists
@@ -35,7 +35,7 @@ class ImageGenerationService:
         num_images: int = 1,
     ) -> dict:
         """
-        Generate image using Gemini 3 Pro Image via Letsur Gateway.
+        Generate image using Gemini 3 Pro Image.
 
         Args:
             prompt: Text prompt for image generation
@@ -59,9 +59,9 @@ class ImageGenerationService:
         # Enhance prompt with aspect ratio hint
         enhanced_prompt = f"{prompt}. Generate in {aspect_hint}."
 
-        url = f"{self.letsur_base_url}/chat/completions"
+        url = f"{self.llm_base_url}/chat/completions"
         headers = {
-            "Authorization": f"Bearer {self.letsur_api_key}",
+            "Authorization": f"Bearer {self.llm_api_key}",
             "Content-Type": "application/json",
         }
 
@@ -105,7 +105,7 @@ class ImageGenerationService:
         """
         Extract image from Gemini response and save to file.
 
-        Supports multiple response formats from Letsur Gateway:
+        Supports multiple response formats:
         1. Gemini style: message.images[].image_url.url
         2. OpenAI style string: message.content = "data:image/..."
         3. OpenAI style array: message.content[].image_url.url

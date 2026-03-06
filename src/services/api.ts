@@ -529,7 +529,7 @@ export const ttsApi = {
 
 /**
  * Image Generation API
- * 백엔드: /api/image/generate (Gemini 3 Pro Image via Letsur Gateway)
+ * 백엔드: /api/image/generate (Gemini 3 Pro Image)
  */
 export const imageApi = {
   /**
